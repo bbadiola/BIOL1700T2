@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIOL 1700 Test 2 Review</title>
+<meta name="claude:search" content="An interactive 120-question biology review quiz with 80 multiple-choice and 40 true/false questions on genetics, evolution, digestion, skin, blood, the heart and breathing. The viewer answers one question at a time, sees right or wrong with an explanation, tracks a running score, and jumps between questions on a numbered grid. Deep teal header with coral highlights. A study tool, practice test or flashcard-style exam prep.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f6,#0b1a1b);--card:light-dark(#ffffff,#132a2b);--ink:light-dark(#10201f,#e6f0ee);--mute:light-dark(#566664,#9bb0ad);--line:light-dark(#d5e0de,#24403f);--teal:#0f3d3e;--mint:#bfe8dc;--coral:#ff6b5a;--ok:light-dark(#127a4a,#5fd39a);--okbg:light-dark(#e3f6ec,#123726);--bad:light-dark(#c0392b,#ff8a7d);--badbg:light-dark(#fde8e5,#3a1a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Outfit,system-ui,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--teal);color:#fff;padding:12px 0 10px}
+.hrow{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 18px}
+header h1{font-size:clamp(20px,3.6vw,25px);font-weight:800}
+header p{margin:0;color:var(--mint);font-size:13px}
+.stats{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mint)}
+.stat b{font:700 16px/1 Outfit,sans-serif;color:#fff;margin-right:4px}
+.bar{height:5px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--coral);transition:width .3s}
+</style>
+<header>
+  <div class="wrap">
+    <div class="hrow">
+      <div><h1>BIOL 1700 Test 2 Review</h1><p>120 questions from Weeks 8–13</p></div>
+      <div class="stats">
+        <div class="stat"><b id="sAns">0</b>answered</div>
+        <div class="stat"><b id="sCor">0</b>correct</div>
+        <div class="stat"><b id="sPct">–</b>score</div>
+      </div>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+  </div>
+</header>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 10px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:42px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.tools .sp{flex:1}
+.ghost{background:none;border:1px solid var(--line);border-radius:10px;padding:8px 13px;min-height:42px;font-size:14px}
+</style>
+<div class="wrap">
+  <div class="tools" role="group" aria-label="Show">
+    <button class="chip" data-f="all" aria-pressed="true">All 120</button>
+    <button class="chip" data-f="mc" aria-pressed="false">Multiple choice</button>
+    <button class="chip" data-f="tf" aria-pressed="false">True/false</button>
+    <button class="chip" data-f="miss" aria-pressed="false">Missed</button>
+    <button class="chip" data-f="open" aria-pressed="false">Unanswered</button>
+    <span class="sp"></span>
+    <button class="ghost" id="shuf">Shuffle order</button>
+    <button class="ghost" id="reset">Start over</button>
+  </div>
+</div>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 6px 24px rgba(15,61,62,.08)}
+.meta{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:13px;color:var(--mute)}
+.tag{background:var(--mint);color:var(--teal);border-radius:6px;padding:2px 8px;font-weight:600}
+.q{font:600 clamp(18px,2.85vw,22px)/1.35 Outfit,sans-serif;margin:10px 0 16px}
+.opts{display:grid;gap:9px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--bg);border:2px solid var(--line);border-radius:11px;padding:10px 13px;min-height:46px;font-size:15px;transition:border-color .15s}
+.opt:hover:not([disabled]){border-color:var(--teal)}
+.opt .l{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;background:var(--card);border:1px solid var(--line)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.right .l{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.wrong .l{background:var(--bad);color:#fff;border-color:var(--bad)}
+.fb{margin-top:14px;border-radius:11px;padding:13px 15px;font-size:15px}
+.fb b{display:block;font-family:Outfit,sans-serif;font-size:17px;margin-bottom:4px}
+.fb.ok{background:var(--okbg)}.fb.ok b{color:var(--ok)}
+.fb.no{background:var(--badbg)}.fb.no b{color:var(--bad)}
+.nav{display:flex;gap:9px;justify-content:space-between;margin-top:16px}
+.btn{border:0;border-radius:11px;padding:10px 20px;min-height:46px;font-weight:600;font-size:15px;background:var(--teal);color:#fff}
+.btn.sec{background:none;border:2px solid var(--line);color:var(--ink)}
+.btn[disabled]{opacity:.4;cursor:default}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.hint{font-size:13px;color:var(--mute);margin:10px 2px 0}
+@media(max-width:600px){.card{padding:15px}}
+</style>
+<main class="wrap">
+  <div class="card" id="card" aria-live="polite"></div>
+  <p class="hint">Tip: press A–E (or 1–5) to answer and the arrow keys to move between questions. Your progress is saved in this browser.</p>
+</main>
+
+<style>
+.done{margin-top:22px;background:var(--teal);color:#fff;border-radius:18px;padding:22px}
+.done h2{font-size:30px}
+.done p{color:var(--mint);margin:6px 0 0}
+.wk{display:grid;gap:8px;margin-top:16px}
+.wk div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.wk .t{height:10px;background:rgba(255,255,255,.15);border-radius:5px;overflow:hidden}
+.wk .t i{display:block;height:100%;background:var(--coral)}
+</style>
+<section class="wrap" id="doneWrap" hidden>
+  <div class="done">
+    <h2 id="doneT"></h2>
+    <p id="doneP"></p>
+    <div class="wk" id="wk"></div>
+  </div>
+</section>
+
+<style>
+.gridh{font:700 20px Outfit,sans-serif;margin:24px 0 9px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;margin-bottom:40px}
+.grid button{min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600}
+.grid .g-ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.grid .g-no{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.grid .cur{outline:3px solid var(--coral);outline-offset:1px}
+</style>
+<section class="wrap">
+  <h2 class="gridh">Jump to a question</h2>
+  <div class="grid" id="grid"></div>
+</section>
+
+<script>
+{
+const Q=[
+["Positive experiences, like exposure to rich learning opportunities, can change the chemistry of genes in brain cells. This is an example of which complex inheritance type?",["Multiple alleles","Incomplete dominance","Polygenic inheritance","Environmental influence","Codominance"],3,"An outside experience changed how the genes are expressed without changing the inherited alleles. That is environmental influence."],
+["A person with blood type AB could have which of the following genotypes?",["IᴬIᴬ","Iᴬi","IᴬIᴮ","Both IᴬIᴬ and Iᴬi","A and B antigens are expressed on red blood cell surfaces"],2,"IᴬIᴮ is the only genotype for type AB. The last option describes a phenotype, not a genotype."],
+["Bacteria can develop resistance to antibiotics. This is an example of ______.",["Survival of the fittest","Microevolution","Macroevolution","Artificial selection","Both survival of the fittest and microevolution"],4,"Resistant bacteria survive and reproduce, which is natural selection. Resistance then becomes more common in the population, which is microevolution."],
+["A red flower crossed with a white flower produces pink offspring. This is an example of:",["Multiple alleles","Incomplete dominance","Codominance","Polygenic inheritance","Sex-linked inheritance"],1,"A blended, in-between phenotype (pink) means incomplete dominance."],
+["A red flower crossed with a white flower produces offspring with red AND white patches. This is an example of:",["Multiple alleles","Incomplete dominance","Codominance","Polygenic inheritance","Environmental influence"],2,"When both alleles are fully expressed, so you see red and white patches, that is codominance. A blended pink would be incomplete dominance."],
+["Traits like height and skin colour are governed by two or more genes. This is an example of:",["Multiple alleles","Incomplete dominance","Codominance","Polygenic inheritance","Sex-linked inheritance"],3,"When many genes influence one trait, it is polygenic inheritance. This produces continuous traits like height."],
+["The ABO blood group has three alleles in the population (Iᴬ, Iᴮ, i), but each person inherits only two. This describes:",["Multiple alleles","Incomplete dominance","Polygenic inheritance","Environmental influence","Sex-linked inheritance"],0,"More than two alleles exist in the population, but each person still carries only two. That is multiple alleles."],
+["Two parents with genotypes Iᴬi × Iᴮi have a child. What is the chance the child has type O blood?",["0%","25%","50%","75%","100%"],1,"The Punnett square gives IᴬIᴮ, Iᴬi, Iᴮi and ii. Only ii is type O, so the chance is 1 out of 4, or 25%."],
+["A type O parent (ii) and a type AB parent (IᴬIᴮ) have a child. What is the chance the child has type AB blood?",["0%","25%","50%","75%","100%"],0,"Every child gets an i from the type O parent, so the only possible genotypes are Iᴬi and Iᴮi. There is zero chance of AB or O."],
+["In the cross Iᴬi × ii, what is the chance of a type O child?",["0%","25%","50%","75%","100%"],2,"The square gives 50% Iᴬi (type A) and 50% ii (type O)."],
+["In a recessive X-linked pattern, a person with genotype X*X is:",["Unaffected, with no affected allele","A carrier (has the allele but is not affected)","Affected","An unaffected male","An affected male"],1,"The second, normal X masks the recessive allele. The person carries it but is not affected."],
+["Dog breeding, where humans choose which organisms reproduce, is an example of:",["Natural selection","Artificial selection","Macroevolution","Environmental influence","Codominance"],1,"When humans pick which organisms breed, it is artificial selection. It is also a form of microevolution."],
+["The divergence of Galápagos finches into separate species over long timescales is an example of:",["Microevolution","Macroevolution","Artificial selection","Environmental influence","Polygenic inheritance"],1,"Evolution over long timescales that forms new species is macroevolution. Beak variation within one population would be microevolution."],
+["Similar cytochrome c protein sequences across many species are evidence of evolution. This type of evidence is called:",["Fossils","Homologous anatomy","Homologous molecules","Artificial selection","Both fossils and homologous anatomy"],2,"Shared DNA and protein sequences, like cytochrome c, are homologous molecules. Shared forelimb bones would be homologous anatomy."],
+["Which of the following describes the correct order that food passes through the digestive system?",["Esophagus, stomach, small intestine, pharynx","Pharynx, esophagus, small intestine, stomach","Esophagus, pharynx, stomach, small intestine","Pharynx, esophagus, stomach, small intestine","Pharynx, stomach, small intestine, esophagus"],3,"After the mouth, food goes to the pharynx, then the esophagus, the stomach and the small intestine."],
+["The breakdown of carbohydrates begins in the ______ by the enzyme called ______.",["Mouth; amylase","Stomach; amylase","Stomach; pepsin","Small intestine; trypsin","Small intestine; amylase"],0,"Salivary amylase starts breaking down starch in the mouth. Pepsin and trypsin digest proteins."],
+["A ring of muscle that controls the passage of food/chyme from one part of the GI tract to the next.",["Uvula","Sphincter","Goblets","Villi","Accessory organ"],1,"Sphincters are rings of muscle. Examples are the lower esophageal, pyloric and ileocecal sphincters."],
+["The pancreas releases which enzyme(s) into the duodenum?",["Amylase","Trypsin","Nuclease","Lipase","Amylase, trypsin, nuclease and lipase"],4,"Pancreatic juice contains enzymes for all four biological molecules, plus bicarbonate."],
+["Which layer of the GI tract wall is connective tissue that holds nerves, blood vessels and lymphatic vessels?",["Mucosa","Submucosa","Muscularis","Serosa","Lumen"],1,"The submucosa is the connective tissue layer. The mucosa is the epithelial lining, and the muscularis is smooth muscle."],
+["Rhythmic muscle contractions that move food from one end of the digestive tube to the other are called:",["Segmentation","Peristalsis","Emulsification","Absorption","Hematopoiesis"],1,"Peristalsis moves food along the tract. Segmentation mainly mixes it."],
+["Which of the following is NOT an accessory organ of the digestive system?",["Salivary glands","Liver","Gallbladder","Pancreas","Stomach"],4,"Food passes through the stomach, so it is part of the tract. Accessory organs only add secretions."],
+["What is the role of bile?",["Chemically digests triglycerides","Emulsifies lipids into small droplets","Digests proteins into peptides","Activates pepsin","Breaks disaccharides into monosaccharides"],1,"Bile is not an enzyme. It breaks fat physically into droplets so that lipase has more surface area to work on."],
+["Pepsin is activated in the stomach by:",["Hydrochloric acid (HCl)","Bile","Bicarbonate","Amylase","Lipase"],0,"HCl turns pepsinogen into pepsin and keeps the stomach at about pH 2."],
+["Where does most chemical digestion and nutrient absorption happen?",["Mouth","Stomach","Small intestine","Large intestine","Esophagus"],2,"The small intestine (duodenum, jejunum, ileum) does most of the digestion and absorption."],
+["Most long-chain fats are packaged into chylomicrons and absorbed into the:",["Blood capillaries","Hepatic portal vein","Lacteals","Large intestine","Stomach lining"],2,"Chylomicrons are too big for typical blood capillaries, so they enter lacteals (lymph) instead."],
+["The acidic, soupy mixture that leaves the stomach is called:",["Bolus","Chyme","Feces","Bile","Sebum"],1,"Bolus is chewed food in the mouth and esophagus, chyme leaves the stomach, and feces is waste in the large intestine."],
+["Which cartilage flap covers the airway during swallowing?",["Uvula","Epiglottis","Larynx","Pharynx","Rugae"],1,"The epiglottis covers the airway. The uvula seals the nasal passage."],
+["Which brush border enzymes break disaccharides into monosaccharides?",["Pepsin and trypsin","Maltase, sucrase and lactase","Nuclease","Lipase","Peptidases"],1,"Maltase, sucrase and lactase finish carbohydrate digestion at the brush border."],
+["Which cells are responsible for production of skin pigment?",["Melanocytes","Fibroblasts","Adipocytes","Keratinocytes"],0,"Melanocytes make melanin, which gives skin its pigment and protects against UV."],
+["Which type of burn will damage only the epidermis?",["Full thickness","Partial thickness","Superficial","Fourth degree"],2,"A superficial (first-degree) burn affects only the epidermis, like a mild sunburn with no blisters."],
+["What is the correct order of strata in the epidermis, from deep to superficial?",["Corneum, granulosum, lucidum, spinosum, basale","Basale, spinosum, lucidum, granulosum, corneum","Corneum, lucidum, spinosum, granulosum, basale","Basale, spinosum, granulosum, lucidum, corneum","Basale, granulosum, spinosum, lucidum, corneum"],3,"Remember 'Big Strong Girls Love Cake': basale, spinosum, granulosum, lucidum, corneum."],
+["What is the most common type of cell found in the dermis?",["Melanocyte","Keratinocyte","Fibroblast","Basal cell","Adipocyte"],2,"Fibroblasts are the main dermis cells. They make collagen and elastin."],
+["Which type of sweat gland begins functioning at puberty and is responsible for body odour?",["Apocrine","Eccrine","Sebaceous","Mammary","Ceruminous"],0,"Apocrine glands are in the armpits and groin. Their secretions develop odour when bacteria break them down."],
+["Which layer of the skin is avascular (has no blood vessels)?",["Epidermis","Dermis","Hypodermis","Papillary layer","Reticular layer"],0,"The epidermis gets its nutrients by diffusion from the dermis. That's why a shallow scratch doesn't bleed."],
+["Which stratum is found ONLY in thick skin?",["Stratum basale","Stratum spinosum","Stratum granulosum","Stratum lucidum","Stratum corneum"],3,"Thick skin (palms and soles) has 5 strata, including the stratum lucidum. Thin skin has 4."],
+["Which cells of the epidermis provide immune defence?",["Keratinocytes","Melanocytes","Langerhans cells","Merkel cells","Fibroblasts"],2,"Langerhans cells provide immune defence. Merkel cells are for touch, and melanocytes make pigment."],
+["What is the main cell of the hypodermis?",["Melanocyte","Keratinocyte","Fibroblast","Merkel cell","Adipocyte"],4,"Adipocytes store fat for energy, insulation and cushioning."],
+["Small smooth muscles attached to hair follicles that cause goosebumps are called:",["Sebaceous glands","Arrector pili","Eccrine glands","Papillary layer","Fibroblasts"],1,"When the arrector pili contract, hairs stand up and goosebumps appear."],
+["Using the adult rule of nines, one entire leg accounts for what percentage of total body surface area?",["1%","9%","18%","27%","36%"],2,"Each leg is 18%. Each arm is 9%, the head and neck are 9%, the front and back of the trunk are 18% each, and the perineum is 1%."],
+["Which skin cancer arises from melanocytes and has the greatest potential to spread?",["Basal cell carcinoma","Squamous cell carcinoma","Melanoma","Both basal cell and squamous cell carcinoma","Adipocyte tumour"],2,"Melanoma is less common than BCC or SCC, but it has the greatest potential to spread."],
+["Which glands usually release sebum (oil) into hair follicles?",["Eccrine","Apocrine","Sebaceous","Ceruminous","Mammary"],2,"Sebaceous glands lubricate skin and hair with sebum."],
+["A burn damages the epidermis and part of the dermis, and blisters are common. What type of burn is this?",["Superficial","Partial thickness","Full thickness","Fourth degree"],1,"A partial-thickness (second-degree) burn reaches into the dermis and often blisters."],
+["When the body is too warm, how does the skin respond?",["Skin vessels dilate and eccrine sweating increases","Skin vessels constrict and sweating decreases","Skin vessels dilate and sweating decreases","Skin vessels constrict and sweating increases","Arrector pili contract and sebum increases"],0,"More blood flow to the skin releases heat, and evaporating sweat removes more."],
+["Which deeper layer of the dermis is made of dense irregular tissue and provides strength and elasticity?",["Papillary layer","Reticular layer","Stratum basale","Hypodermis","Stratum corneum"],1,"The reticular layer is dense irregular tissue. The papillary layer is loose areolar tissue."],
+["Which of the following represents the living component of blood?",["Plasma","Blood proteins","Dissolved solutes","Blood cells","Plasma, blood proteins, dissolved solutes and blood cells"],3,"The formed elements (cells and platelets) are the living part of blood. Plasma is the non-living part."],
+["All blood cells are produced in the red bone marrow. Which term describes this process of blood cell production?",["Erythroblastosis","Hematopoiesis","Apoptosis","Agglutination","Transfusion"],1,"Hematopoiesis means making blood cells ('poiesis' = to make)."],
+["Which of the following accurately describes Type B Rh-negative (B−) blood?",["B and Rh antigens; anti-A antibodies","B antigens; no antibodies","Rh antigens; anti-A and anti-B antibodies","No antigens; anti-B and anti-Rh antibodies","B antigens; anti-A and anti-Rh antibodies"],4,"Type B has B antigens and anti-A antibodies. Rh-negative means there is no Rh antigen. This is the answer the mini-test accepted."],
+["Can Type A Rh-positive blood safely receive blood from Type B Rh-positive blood?",["Yes – because donor has no antigens for recipient antibodies to bind to","No – because recipient antibodies will bind to donor antigens","Yes – because the recipient has no antibodies that bind to donor antigens","No – because donor has no antigens for recipient antibodies to bind to","Yes – because donor has no antibodies for the recipient antigens to bind to"],1,"The recipient's anti-B antibodies bind the donor's B antigens. This causes agglutination, so it is unsafe."],
+["Which plasma protein is the most abundant and maintains osmotic pressure?",["Albumin","Globulin","Fibrinogen","Hemoglobin","Keratin"],0,"Albumin maintains osmotic pressure, globulins include antibodies, and fibrinogen clots blood."],
+["Which plasma protein helps clot blood?",["Albumin","Globulin","Fibrinogen","Hemoglobin","Collagen"],2,"Fibrinogen is the clotting protein in plasma."],
+["During hypoxia (low O₂), the kidney releases which hormone to boost red blood cell production?",["Insulin","Erythropoietin (EPO)","Epinephrine","Bilirubin","Melanin"],1,"The kidney releases EPO during hypoxia. Synthetic EPO is what athletes use in blood doping."],
+["About how long does a red blood cell live?",["7 days","30 days","120 days","365 days","Several years"],2,"RBCs live about 120 days. Then the liver and spleen destroy them."],
+["Which is the most numerous type of white blood cell?",["Monocyte","Lymphocyte","Neutrophil","Eosinophil","Basophil"],2,"Neutrophils are the most numerous WBCs. Monocytes are the largest."],
+["Which blood type is the universal donor for red cells?",["AB+","AB−","O+","O−","A+"],3,"O− red cells have no A, B or Rh antigens, so recipient antibodies have nothing to bind to."],
+["Which blood type is the universal recipient for red cells?",["AB+","AB−","O+","O−","B+"],0,"AB+ has no anti-A, anti-B or anti-Rh antibodies to attack donor cells."],
+["Which of the following accurately describes Type O blood?",["No antigens; anti-A and anti-B antibodies","A and B antigens; no antibodies","A antigens; anti-B antibodies","B antigens; anti-A antibodies","No antigens; no antibodies"],0,"Type O has no A or B antigens and carries both anti-A and anti-B antibodies."],
+["When old red blood cells are destroyed, heme is broken down into which yellow pigment that is sent to the liver?",["Bilirubin","Carotene","Erythropoietin","Fibrinogen","Albumin"],0,"Bilirubin is used to make bile. When it builds up, it causes jaundice."],
+["What is the normal pH range of blood?",["6.8–7.0","7.0–7.2","7.35–7.45","7.6–7.8","About 2"],2,"Blood pH is tightly kept between 7.35 and 7.45 by the kidneys and the respiratory system."],
+["Which layer of the heart wall is made of cardiac muscle and makes up most of the heart?",["Pericardium","Epicardium","Myocardium","Endocardium","Septum"],2,"The myocardium is the middle, muscular layer. The endocardium lines the chambers."],
+["Which structure is the heart's pacemaker and starts each heartbeat?",["AV node","SA node","AV bundle","Purkinje fibres","Septum"],1,"The SA node on the right atrium starts the beat. The signal then travels through the AV node, the AV bundle and the Purkinje fibres."],
+["Which valve is located between the right atrium and the right ventricle?",["Bicuspid (mitral) valve","Tricuspid valve","Pulmonary semilunar valve","Aortic semilunar valve","Septum"],1,"The tricuspid AV valve is on the right side. The bicuspid (mitral) valve is on the left."],
+["What is the largest artery in the body, carrying blood from the heart to the body?",["Vena cava","Pulmonary artery","Aorta","Coronary artery","Pulmonary vein"],2,"The aorta is the largest artery. The vena cava is the largest vein."],
+["Which vessels carry blood from the heart to the lungs?",["Pulmonary veins","Pulmonary arteries","Vena cava","Aorta","Coronary arteries"],1,"Arteries carry blood away from the heart. The pulmonary arteries carry O₂-poor blood to the lungs."],
+["After blood leaves the lungs, which is the correct path through the heart?",["Pulmonary vein, left atrium, bicuspid valve, left ventricle, aortic SL valve, aorta","Pulmonary vein, right atrium, tricuspid valve, right ventricle, aorta","Pulmonary artery, left atrium, tricuspid valve, left ventricle, aorta","Pulmonary vein, left ventricle, bicuspid valve, left atrium, aorta","Vena cava, left atrium, bicuspid valve, left ventricle, aorta"],0,"O₂-rich blood returns through the pulmonary veins to the left atrium. It then passes the bicuspid valve to the left ventricle, then the aortic SL valve to the aorta."],
+["Narrowing of blood vessels that raises blood pressure is called:",["Vasodilation","Vasoconstriction","Diastole","Agglutination","Hematopoiesis"],1,"Vasoconstriction narrows vessels and raises BP. Vasodilation widens them and lowers BP."],
+["During diastole (the resting phase), what is the state of the heart valves?",["AV valves open, SL valves closed","AV valves closed, SL valves open","All valves open","All valves closed","AV valves closed, SL valves closed, then all open"],0,"In diastole, all chambers are relaxed and filling. The AV valves are open and the SL valves are closed."],
+["Why can O₂ and CO₂ move easily between capillaries and body tissues?",["Capillary walls are thick and elastic","Capillary walls are one cell thick","Capillaries have one-way valves","Capillaries have the highest blood pressure","Capillaries contain a thick smooth muscle layer"],1,"Walls that are one cell thick let gases move by simple diffusion. The low pressure also gives more time for exchange."],
+["Which of the following helps return venous blood to the heart against gravity?",["Skeletal muscle pump","Respiratory pump","One-way valves","Skeletal muscle pump, respiratory pump and one-way valves","Vasoconstriction of arterioles"],3,"All three help: muscles 'milk' the blood, breathing 'pulls' it, and valves prevent backflow."],
+["Which of the following increases heart rate?",["Parasympathetic nervous system","Sympathetic nervous system","Vasodilation","AV node delay","Diastole"],1,"The sympathetic system, along with epinephrine and norepinephrine, increases heart rate. The parasympathetic system decreases it."],
+["What is the correct pathway of air into the lungs?",["Nasal cavity, pharynx, larynx, trachea, bronchus, bronchiole, alveoli","Nasal cavity, larynx, pharynx, trachea, bronchiole, bronchus, alveoli","Pharynx, nasal cavity, larynx, bronchus, trachea, bronchiole, alveoli","Nasal cavity, pharynx, trachea, larynx, bronchus, alveoli, bronchiole","Nasal cavity, pharynx, larynx, bronchus, trachea, bronchiole, alveoli"],0,"Air flows from the nasal cavity to the pharynx, larynx, trachea, bronchus, bronchiole and finally the alveoli."],
+["Where does gas exchange happen in the lungs?",["Trachea","Bronchi","Bronchioles","Alveoli","Larynx"],3,"The alveoli are the respiratory zone. Everything from the nasal cavity to the bronchioles is the conducting zone."],
+["How many lobes does the LEFT lung have?",["1","2","3","4","5"],1,"The left lung has 2 lobes plus the cardiac notch for the heart. The right lung has 3 lobes."],
+["What happens during inspiration (breathing in)?",["Diaphragm contracts and moves down; thoracic volume increases","Diaphragm relaxes and moves up; thoracic volume decreases","Diaphragm contracts; pressure inside the lungs increases","Intercostals relax; rib cage moves down and in","Thoracic volume decreases; air moves in"],0,"More volume means less pressure, so air moves in."],
+["The air left in the lungs after maximal exhalation is called the:",["Tidal volume","Inspiratory reserve volume","Expiratory reserve volume","Residual volume","Vital capacity"],3,"Residual volume stays in the lungs even after you exhale as hard as you can."],
+["Vital capacity (VC) equals:",["TV + RV","IRV + TV + ERV","VC + RV","IRV + ERV","TV + ERV + RV"],1,"VC = IRV + TV + ERV. Total lung capacity = VC + RV."],
+["Which part of the brain is the main control centre for breathing?",["Cerebrum","Medulla oblongata","Cerebellum","Hypothalamus","Spinal cord"],1,"The medulla oblongata, together with the pons, controls breathing. When CO₂ rises, it increases breathing rate and depth."],
+["How is MOST carbon dioxide transported in the blood?",["Dissolved in plasma","Bound to hemoglobin","Converted to bicarbonate","Bound to albumin","Stored in the alveoli"],2,"About 60–65% is carried as bicarbonate, 25–30% is bound to hemoglobin, and 7–10% is dissolved in plasma."],
+["Which cells make surfactant, which lowers surface tension and keeps alveoli from collapsing?",["Type I alveolar cells","Type II alveolar cells","Goblet cells","Fibroblasts","Chemoreceptors"],1,"Type II cells make surfactant. Type I cells are the thin squamous cells that gases diffuse across."],
+["When you hold your breath, the urge to breathe comes mostly from:",["Falling O₂","Rising CO₂","Rising pH","Falling CO₂","Rising blood pressure"],1,"Rising CO₂ means more H⁺ and a lower pH. Chemoreceptors detect this and signal the medulla."],
+["The phrenic nerve causes which muscle to contract?",["Intercostal muscles","Diaphragm","Arrector pili","Myocardium","Sphincter"],1,"The phrenic nerve controls the diaphragm. The intercostal nerves control the intercostal muscles."],
+["A colour blind person with XY sex chromosomes inherited the affected gene from their mother.",0,"An XY person's only X comes from their mother, because the father gives the Y."],
+["A diploid person can carry three different alleles for the ABO gene.",1,"Three alleles exist in the population, but each person inherits only two, one from each parent."],
+["In natural selection, the 'fittest' organism is the strongest one.",1,"'Fittest' means the greatest reproductive success, not the most strength."],
+["Bacteria become resistant to antibiotics because they need to in order to survive.",1,"Antibiotics SELECT resistant variants that already exist. Bacteria don't become resistant because they need to."],
+["The Iᴬ and Iᴮ alleles are codominant with each other.",0,"Both are fully expressed in type AB, and both are dominant to i."],
+["Two parents with type A and type B blood can have a child with type O blood.",0,"If both parents are heterozygous (Iᴬi × Iᴮi), there is a 25% chance of an ii (type O) child."],
+["Fossils, homologous anatomy and homologous molecules are all evidence for evolution.",0,"All three are listed in the notes as evidence for evolution and common ancestry."],
+["Food passes through the accessory organs of the digestive system.",1,"Accessory organs (salivary glands, liver, gallbladder, pancreas) only add secretions. Food never passes through them."],
+["Bile is an enzyme that chemically digests fats.",1,"Bile is NOT an enzyme. It emulsifies fats physically. Lipase is the enzyme that digests them chemically."],
+["The stomach has a pH of about 2.",0,"HCl keeps the stomach at about pH 2, which activates pepsin."],
+["Most nutrient absorption happens in the large intestine.",1,"Most absorption happens in the small intestine. The large intestine mainly absorbs water and vitamins."],
+["The large intestine absorbs excess water and vitamins made by the gut flora.",0,"This is a main job of the large intestine, which also turns undigested chyme into feces."],
+["Circular folds, villi and microvilli increase the surface area for absorption in the small intestine.",0,"Each level of folding adds surface area for absorbing nutrients."],
+["The epidermis contains blood vessels.",1,"The epidermis is avascular. The dermis and hypodermis are vascular."],
+["Thick skin on the palms and soles has hair follicles and sebaceous glands.",1,"Thick skin has no hair or sebaceous glands, but it has many eccrine sweat glands."],
+["Tattoos stay even though skin sheds because the ink sits in the dermis.",0,"The epidermis sheds, but the dermis does not, so the ink stays."],
+["The hypodermis is technically part of the skin.",1,"The hypodermis lies beneath the skin. It is not technically part of it."],
+["UVB light starts vitamin D production in the skin.",0,"This is the 'A' (activation) in the SHARP functions of skin."],
+["High humidity makes sweating less effective at cooling the body.",0,"Sweat can't evaporate as well in humid air, so it removes less heat."],
+["A full-thickness burn destroys the entire epidermis and dermis.",0,"Deeper full-thickness burns can also reach fat, muscle or bone, and they may need skin grafts."],
+["Oxygen-poor blood is blue.",1,"Blood is never blue. Oxygen-rich blood is scarlet red, and oxygen-poor blood is dull red."],
+["Mature red blood cells have a nucleus.",1,"RBCs lose their nucleus when they mature, which leaves more room for hemoglobin."],
+["Platelets are fragments of cells.",0,"Platelets (thrombocytes) are fragments of large cells from the bone marrow."],
+["Plasma makes up about 55% of blood.",0,"Blood is about 55% plasma, about 45% RBCs, and less than 1% buffy coat."],
+["Agglutination happens when DONOR antibodies bind to RECIPIENT antigens.",1,"It's the reverse: RECIPIENT antibodies bind DONOR RBC antigens."],
+["Rh-negative donors can give red cells to Rh-positive recipients.",0,"Rh-negative cells have no D antigen, so they can go to either Rh type. Rh-positive cells can go only to Rh-positive recipients."],
+["Jaundice (yellow skin) is a hallmark sign of liver damage caused by bilirubin buildup.",0,"Bilirubin is yellow. When the liver can't process it, it builds up and turns the skin yellow."],
+["The right side of the heart pumps oxygen-rich blood.",1,"The right side pumps O₂-poor blood to the lungs. The left side pumps O₂-rich blood to the body."],
+["Arteries have thicker walls than veins.",0,"Pressure is high near the heart, so arteries need thick, stretchy walls. Veins have thin walls and a large lumen."],
+["The parasympathetic nervous system increases heart rate.",1,"The parasympathetic system decreases heart rate. The sympathetic system increases it."],
+["Coronary arteries supply blood to the heart muscle itself.",0,"Coronary vessels feed the myocardium. Most heart attacks come from blocked coronary arteries."],
+["Veins carry blood away from the heart.",1,"Veins return blood TO the heart. Arteries carry it away."],
+["When the ventricles contract, the AV valves close and the SL valves open.",0,"This pushes blood into the pulmonary artery and the aorta."],
+["Vasodilation raises blood pressure.",1,"Vasodilation (widening) lowers BP. Vasoconstriction raises it."],
+["Ventilation and respiration mean the same thing.",1,"Ventilation is the mechanical movement of air. Respiration is gas exchange, either external in the lungs or internal in the tissues."],
+["The right lung has three lobes.",0,"The right lung has 3 lobes. The left has 2 lobes plus the cardiac notch."],
+["During inspiration, air pressure inside the lungs decreases.",0,"Thoracic volume increases, so pressure drops and air flows in."],
+["Most oxygen is carried dissolved in the plasma.",1,"98.5% of oxygen is bound to hemoglobin. Only 1.5% is dissolved in plasma."],
+["Asthma mainly affects ventilation (airflow) rather than diffusion.",0,"Narrowed airways reduce airflow. Less fresh air reaching the alveoli then hurts gas exchange."],
+["The breathing response to rising CO₂ is an example of negative feedback.",0,"Faster breathing removes CO₂ and brings pH back toward normal. The response reverses the stimulus, which makes it negative feedback."]
+].map((r,i)=>r.length===3?{n:i+1,tf:1,p:"True or False? "+r[0],o:["True","False"],c:r[1],e:r[2]}:{n:i+1,tf:0,p:r[0],o:r[1],c:r[2],e:r[3]});
+
+const WK=[[1,14,8,"Genetics + evolution"],[15,28,9,"Digestive"],[29,44,10,"Integumentary"],[45,58,11,"Blood"],[59,69,12,"Heart + vessels"],[70,80,13,"Respiratory"],[81,87,8],[88,93,9],[94,100,10],[101,107,11],[108,114,12],[115,120,13]];
+const NAMES={8:"Genetics + evolution",9:"Digestive",10:"Integumentary",11:"Blood",12:"Heart + vessels",13:"Respiratory"};
+const week=n=>WK.find(w=>n>=w[0]&&n<=w[1])[2];
+const ORIG=new Set([1,2,3,15,16,17,18,29,30,31,32,33,45,46,47,48,81]);
+const KEY="biol1700-quiz-v1";
+const $=id=>document.getElementById(id);
+
+let S={ans:{},cur:0,f:"all",order:null};
+let armed=false;
+
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const order=()=>S.order||Q.map((_,i)=>i);
+const list=()=>order().filter(i=>{const a=S.ans[i];
+  if(S.f==="mc")return!Q[i].tf;if(S.f==="tf")return Q[i].tf;
+  if(S.f==="miss")return a!==undefined&&a!==Q[i].c;if(S.f==="open")return a===undefined;return true});
+
+function stats(){
+  const k=Object.keys(S.ans),c=k.filter(i=>S.ans[i]===Q[i].c).length;
+  $("sAns").textContent=k.length;$("sCor").textContent=c;
+  $("sPct").textContent=k.length?Math.round(c/k.length*100)+"%":"–";
+  $("prog").style.width=k.length/120*100+"%";
+  const dw=$("doneWrap");
+  if(k.length===120){dw.hidden=false;
+    $("doneT").textContent="Finished: "+c+" / 120 ("+Math.round(c/1.2)+"%)";
+    $("doneP").textContent="Use the Missed filter to retry the questions you got wrong.";
+    $("wk").innerHTML=[8,9,10,11,12,13].map(w=>{const qs=Q.filter(q=>week(q.n)===w),r=qs.filter(q=>S.ans[q.n-1]===q.c).length,p=Math.round(r/qs.length*100);
+      return `<div><span>Wk ${w} · ${NAMES[w]}</span><span class="t"><i style="width:${p}%"></i></span><span>${r}/${qs.length}</span></div>`}).join("");
+  }else dw.hidden=true;
+}
+
+function card(){
+  const L=list(),el=$("card");
+  if(!L.length){el.innerHTML=`<div class="empty">${S.f==="miss"?"No missed questions here. Nice work!":"Nothing to show for this filter."}</div>`;return}
+  if(!L.includes(S.cur))S.cur=L[0];
+  const i=S.cur,q=Q[i],a=S.ans[i],pos=L.indexOf(i);
+  const opts=q.o.map((t,j)=>{let cl="opt";if(a!==undefined){if(j===q.c)cl+=" right";else if(j===a)cl+=" wrong"}
+    return `<button class="${cl}" data-j="${j}" ${a!==undefined?"disabled":""}><span class="l">${"ABCDE"[j]}</span><span>${t}</span></button>`}).join("");
+  const fb=a===undefined?"":a===q.c?`<div class="fb ok"><b>Correct!</b>${q.e}</div>`:`<div class="fb no"><b>Not quite. The answer is ${"ABCDE"[q.c]}: ${q.o[q.c]}.</b>${q.e}</div>`;
+  el.innerHTML=`<div class="meta"><span>Question ${q.n} of 120</span><span class="tag">${q.tf?"True/false":"Multiple choice"}</span><span class="tag">Week ${week(q.n)}</span></div>
+  <p class="q">${q.p}</p><div class="opts">${opts}</div>${fb}
+  <div class="nav"><button class="btn sec" id="prev" ${pos===0?"disabled":""}>← Previous</button><button class="btn" id="next" ${pos===L.length-1?"disabled":""}>Next →</button></div>`;
+}
+
+function grid(){
+  const L=list();
+  $("grid").innerHTML=L.map(i=>{const a=S.ans[i];let c=a===undefined?"":a===Q[i].c?"g-ok":"g-no";if(i===S.cur)c+=" cur";
+    return `<button class="${c}" data-i="${i}" aria-label="Question ${i+1}">${i+1}</button>`}).join("");
+}
+
+function draw(){card();grid();stats();
+  document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===S.f));
+  $("shuf").textContent=S.order?"Original order":"Shuffle order";save()}
+
+function go(d){const L=list(),p=L.indexOf(S.cur)+d;if(p>=0&&p<L.length){S.cur=L[p];draw();$("card").scrollIntoView({block:"nearest"})}}
+function pick(j){if(S.ans[S.cur]!==undefined||j>=Q[S.cur].o.length)return;S.ans[S.cur]=j;draw()}
+
+$("card").addEventListener("click",e=>{const o=e.target.closest(".opt");if(o)return pick(+o.dataset.j);
+  if(e.target.closest("#prev"))go(-1);if(e.target.closest("#next"))go(1)});
+$("grid").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.cur=+b.dataset.i;draw();$("card").scrollIntoView({behavior:"smooth",block:"start"})}});
+document.querySelector(".tools").addEventListener("click",e=>{const c=e.target.closest(".chip");if(c){S.f=c.dataset.f;draw()}});
+$("shuf").addEventListener("click",()=>{if(S.order)S.order=null;else{const o=Q.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}S.order=o;S.cur=o[0]}draw()});
+$("reset").addEventListener("click",()=>{const b=$("reset");
+  if(!armed){armed=true;b.textContent="Tap again to clear";setTimeout(()=>{armed=false;b.textContent="Start over"},3000);return}
+  armed=false;b.textContent="Start over";S={ans:{},cur:0,f:"all",order:null};draw()});
+addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
+  if(k==="arrowright")go(1);else if(k==="arrowleft")go(-1);
+  else if("abcde".includes(k)&&k.length===1)pick("abcde".indexOf(k));
+  else if("12345".includes(k)&&k.length===1)pick(+k-1)});
+
+function start(d){
+  let s=d&&d.ans?d:null;
+  if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}}
+  if(s&&typeof s.ans==="object")S={ans:s.ans||{},cur:s.cur|0,f:s.f||"all",order:Array.isArray(s.order)&&s.order.length===120?s.order:null};
+  draw();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
